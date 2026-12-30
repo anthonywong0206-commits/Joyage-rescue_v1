@@ -9,21 +9,33 @@
 </head>
 <body>
 <main id="app" class="app">
-<section id="home" class="screen home">
- <header class="topbar"><div class="mini-brand"><span class="heartmark">♥</span> 快樂拯救隊</div><div class="home-actions"><button class="outline fullscreen-btn" id="homeFullscreen" aria-label="切換全螢幕" title="切換全螢幕">⛶</button><button id="settingsBtn" class="outline">⚙ 管理員設定</button></div></header>
- <div class="home-grid">
-  <div class="hero-poster">
-    <div class="sunburst"></div><div class="poster-content"><h1><span>快樂<span class="yellow">♥</span></span><br><em>拯救隊</em></h1><p class="poster-tag">跑出正能量・擊破精神健康迷思！</p></div>
-    <div class="poster-city"></div><img class="poster-hero" src="./assets/hero.png" alt="披上紅色披風、帶有黃色愛心徽章的快樂超人">
-    <div class="poster-label">正能量出擊</div>
-  </div>
-  <div class="home-panel">
-   <section><h2 class="slash"><span>選擇任務</span></h2><div id="themeList" class="theme-list"></div></section>
-   <section><h2 class="slash"><span>出擊難度</span></h2><div id="presetList" class="presets"></div><p id="difficultyNote" class="muted"></p></section>
-   <section class="brief"><h2>任務指引</h2><div class="guide"><b>01</b><span>跑酷：射擊錯誤迷思、保留正確觀念，均可獲得金幣。</span></div><div class="guide"><b>02</b><span>決戰：二選一，答啱攻擊 Boss；答錯受到反擊。</span></div><div class="guide"><b>03</b><span>收集的快樂能量可用於回血或強化必殺技。</span></div></section>
-   <button class="primary start" id="startBtn">開始任務 <span>➜</span></button><button class="text-button" id="helpBtn">操作方法</button>
+<section id="home" class="screen title-screen" aria-label="快樂拯救隊封面">
+ <h1 class="front-sr">快樂拯救隊｜正能量出擊</h1>
+ <button type="button" class="front-full fullscreen-btn" id="homeFullscreen" aria-label="切換全螢幕" title="切換全螢幕"><svg class="enter-full" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H4v8m16-8h8v8M4 20v8h8m16-8v8h-8M4 4l7 7m17-7-7 7M4 28l7-7m17 7-7-7"/></svg><svg class="exit-full" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l8 8m0-8v8H4m24-8-8 8m0-8v8h8M4 28l8-8m0 8v-8H4m24 8-8-8m0 8v-8h8"/></svg></button>
+ <nav class="cover-menu" aria-label="遊戲選單">
+  <button type="button" id="homeStartBtn" class="front-gold"><span><svg viewBox="0 0 52 52" aria-hidden="true" fill="currentColor"><path d="M19 6a3.8 3.8 0 0 0-5.5 3.4v33.2a3.8 3.8 0 0 0 5.5 3.4l28-16.6a3.9 3.9 0 0 0 0-6.8L19 6Z"/><path d="m2 16 7 4m-7 6h7m-7 10 7-4" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/></svg>開始遊戲</span></button>
+  <button type="button" id="settingsBtn" class="front-dark"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="m13 2 6 0 1.4 4.1 2.5 1.4 4.3-.8 3 5.2-2.9 3.4v2.9l2.9 3.5-3 5.2-4.3-.8-2.5 1.4L19 31h-6l-1.4-4.1-2.5-1.4-4.3.8-3-5.2 2.9-3.5v-2.9L1.8 12l3-5.2 4.3.8 2.5-1.4L13 2Zm3 8a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z" fill-rule="evenodd"/></svg><span>管理員設定</span></button>
+ </nav>
+</section>
+<section id="mission" class="screen mission-screen hidden" aria-label="選擇任務">
+ <button type="button" class="front-dark mission-back" id="missionBack"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="m3 16 12-12v8h14v8H15v8Z"/></svg><span>返回</span></button>
+ <button type="button" class="front-full fullscreen-btn" id="missionFullscreen" aria-label="切換全螢幕" title="切換全螢幕"><svg class="enter-full" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H4v8m16-8h8v8M4 20v8h8m16-8v8h-8M4 4l7 7m17-7-7 7M4 28l7-7m17 7-7-7"/></svg><svg class="exit-full" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l8 8m0-8v8H4m24-8-8 8m0-8v8h8M4 28l8-8m0 8v-8H4m24 8-8-8m0 8v-8h8"/></svg></button>
+ <div class="mission-layout">
+  <h1 class="mission-heading">選擇任務</h1>
+  <div class="mission-panel">
+   <section class="mission-difficulty" aria-labelledby="difficultyHeading">
+    <h2 class="mission-subhead" id="difficultyHeading">選擇難度</h2>
+    <div id="presetList" class="presets mission-presets" role="group" aria-labelledby="difficultyHeading"></div>
+    <p id="difficultyNote" class="front-sr" aria-live="polite"></p>
+   </section>
+   <section class="mission-levels" aria-labelledby="levelHeading">
+    <h2 class="mission-subhead" id="levelHeading">選擇關卡</h2>
+    <div id="themeList" class="theme-list mission-cards" role="group" aria-labelledby="levelHeading"></div>
+   </section>
+   <button type="button" class="front-gold mission-launch" id="startBtn"><span><svg viewBox="0 0 52 52" aria-hidden="true" fill="currentColor"><path d="M19 6a3.8 3.8 0 0 0-5.5 3.4v33.2a3.8 3.8 0 0 0 5.5 3.4l28-16.6a3.9 3.9 0 0 0 0-6.8L19 6Z"/><path d="m2 16 7 4m-7 6h7m-7 10 7-4" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/></svg>開始任務</span></button>
   </div>
  </div>
+ <img class="mission-hero" src="./assets/heroa.webp" alt="" aria-hidden="true">
 </section>
 <section id="run" class="screen game-screen run-fullscreen hidden" aria-label="跑酷拯救戰">
  <div id="runStage" class="run-stage">
@@ -99,7 +111,7 @@
  <div class="result-card"><div class="result-burst">★</div><span class="section-tag">任務結算</span><h1 id="resultTitle"></h1><p id="resultSubtitle"></p><div class="big-score"><small>總分</small><strong id="finalScore">0</strong></div><div id="resultStats" class="stats"></div><h2 class="slash"><span>今日快樂秘訣</span></h2><div id="learningList" class="learning"></div><div class="result-buttons"><button class="outline" id="backHome">返回首頁</button><button class="primary" id="retryBtn">再次出擊 ➜</button></div></div>
 </section>
 <section id="admin" class="screen admin-screen hidden">
- <header class="topbar"><div class="mini-brand"><span class="heartmark">♥</span> 管理員設定</div><button class="outline" id="adminBack">返回首頁</button></header>
+ <header class="topbar"><div class="mini-brand"><span class="heartmark">♥</span> 管理員設定</div><div class="admin-header-actions"><button class="text-button" id="helpBtn">操作方法</button><button class="outline" id="adminBack">返回首頁</button></div></header>
  <div class="admin-wrap"><p class="muted">設定自動儲存在此裝置；可匯出題庫，在其他電腦或手機匯入。所有資料只存於瀏覽器。</p>
   <nav id="adminTabs" class="admin-tabs"><button data-tab="general" class="active">遊戲難度</button><button data-tab="myths">迷思怪獸</button><button data-tab="habits">習慣金幣</button><button data-tab="questions">Boss 題庫</button></nav>
   <div id="adminBody"></div>
