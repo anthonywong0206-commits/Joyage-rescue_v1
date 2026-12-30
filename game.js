@@ -233,7 +233,7 @@ function dialog(title,body,actions){
  $('modalActions').replaceChildren();for(const [label,cls,handler] of actions){const b=el('button',cls,label);b.onclick=()=>{closeDialog();handler?.()};$('modalActions').append(b)}$('modal').classList.remove('hidden');$('modalActions').querySelector('button')?.focus()
 }
 function closeDialog(){$('modal').classList.add('hidden')}
-function instructions(){const d=el('div');for(const t of ['電腦：← → 或 A / D 換線；Space 發射雷射。','手機橫向：與原版本相同，左下角方向鍵換線、右下角雷射鍵射擊，也可左右掃動畫面。手機直向：在全畫面任何非功能按鈕區域左右拖曳，即時控制換線；輕點底部中央閃電鍵射擊，右側愛心回血。即使從閃電鍵開始拖曳，也只會移動、不會觸發手動射擊。右上角可切換全螢幕。','看清遠方三條跑道的文字：只射擊錯誤迷思，擊中即變成金幣；射中正確觀念會扣血。正確觀念怪獸不可射擊；保持同一跑道安全通過，即可獲得 1 枚金幣。','怪獸及其轉換金幣的跑道會保留安全空間，不會有路障或另一隻怪獸阻擋。','同線金幣到達前方兩格時，超人會伸手自動收取。毋須等到碰撞，可立即換線。','每擊破指定數量的迷思怪獸，磁力自動啟動並吸收三條跑道上的金幣。','每 3 枚金幣可回復 25 HP，Boss 戰亦可用來強化一次答對後的攻擊。','Boss 每題二選一：←／A 選左方 A，→／B 選右方 B，亦可直接點擊選項。答對攻擊魔王，答錯魔王反擊。','怪獸、習慣金幣及 Boss 題目各自洗牌；同類題目抽完才重新抽取，減少重複。'])d.append(el('p','',t));dialog('操作方法',d,[['明白','primary',null]])}
+function instructions(){const d=el('div');for(const t of ['電腦：← → 或 A / D 換線；Space 發射雷射。','手機橫向：與原版本相同，左下角方向鍵換線、右下角雷射鍵射擊，也可左右掃動畫面。手機直向：在全畫面任何非功能按鈕區域左右拖曳，即時控制換線；輕點遊戲畫面任何非功能按鈕位置即可射擊，右側愛心回血。拖曳只會移動、不會觸發手動射擊。右上角可切換全螢幕。','看清遠方三條跑道的文字：只射擊錯誤迷思，擊中即變成金幣；射中正確觀念會扣血。正確觀念怪獸不可射擊；保持同一跑道安全通過，即可獲得 1 枚金幣。','怪獸及其轉換金幣的跑道會保留安全空間，不會有路障或另一隻怪獸阻擋。','同線金幣到達前方兩格時，超人會伸手自動收取。毋須等到碰撞，可立即換線。','每擊破指定數量的迷思怪獸，磁力自動啟動並吸收三條跑道上的金幣。','每 3 枚金幣可回復 25 HP，Boss 戰亦可用來強化一次答對後的攻擊。','Boss 每題二選一：←／A 選左方 A，→／B 選右方 B，亦可直接點擊選項。答對攻擊魔王，答錯魔王反擊。','怪獸、習慣金幣及 Boss 題目各自洗牌；同類題目抽完才重新抽取，減少重複。'])d.append(el('p','',t));dialog('操作方法',d,[['明白','primary',null]])}
 function stopRun(){resetPortraitGesture();cancelAnimationFrame(raf);raf=0;clearTimeout(toastTimer);clearTimeout(impactTimer);$('coinFlightLayer').replaceChildren();if(game)game.flights=[]}
 function stopQuestion(){clearInterval(qInterval);qInterval=0}
 function start(){
@@ -438,29 +438,23 @@ $('backHome').onclick=showHome;$('retryBtn').onclick=start;
 $('adminBack').onclick=()=>{if(settingsDirty)dialog('尚未儲存','返回首頁會捨棄未儲存的變更。',[['繼續編輯','outline',null],['捨棄變更','primary',showHome]]);else showHome()};
 $('adminTabs').onclick=e=>{const b=e.target.closest('button');if(b){adminTab=b.dataset.tab;renderAdmin()}};$('saveBtn').onclick=saveConfig;$('exportBtn').onclick=exportConfig;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=e=>{const file=e.target.files[0];if(file)importConfig(file);e.target.value=''};$('resetBtn').onclick=()=>dialog('回復預設？','修改中的題庫及設定將被預設內容取代，儲存後正式套用。',[['取消','outline',null],['回復預設','primary',()=>{draft=clone(DEFAULT);dirty();renderAdmin()}]]);
 document.addEventListener('keydown',e=>{if(!$('modal').classList.contains('hidden'))return;if(['home','mission'].includes(screen)&&e.key==='F1'){e.preventDefault();instructions();return}if(screen==='mission'&&e.key==='Escape'){e.preventDefault();showHome();return}if(screen==='run'){if(['ArrowLeft','ArrowRight','a','d','A','D',' ','Escape'].includes(e.key))e.preventDefault();if(e.repeat&&e.key!==' ')return;if(['ArrowLeft','a','A'].includes(e.key))move(-1);if(['ArrowRight','d','D'].includes(e.key))move(1);if(e.key===' ')attack();if(e.key==='Escape')pauseGame()}else if(screen==='boss'){if(e.altKey||e.ctrlKey||e.metaKey)return;const key=e.key.toLowerCase();if(['arrowleft','arrowright','a','b','1','2','escape'].includes(key))e.preventDefault();if(e.repeat)return;if(['arrowleft','a','1'].includes(key))answer(0);else if(['arrowright','b','2'].includes(key))answer(1);else if(key==='escape')pauseGame()}});
-// Portrait touch only: the whole running stage is a horizontal drag surface.
-// Tapping the centered lightning button is the only portrait manual-fire gesture.
+// Portrait touch only: the whole running stage accepts both horizontal
+// dragging and tapping. A drag or cancelled gesture never fires a laser.
 function portraitTouchMode(){return !!window.matchMedia?.('(orientation: portrait) and (any-pointer: coarse)')?.matches}
-let portraitGesture=null,portraitPointerEndedAt=-Infinity;
-const portraitStage=$('runStage'),portraitFireBtn=$('portraitFireBtn');
+let portraitGesture=null;
+const portraitStage=$('runStage');
 function portraitInputReady(){return portraitTouchMode()&&screen==='run'&&!!game&&!paused&&game.hp>0&&performance.now()>=countdownEnd}
 function resetPortraitGesture(release=true){
  const previous=portraitGesture;portraitGesture=null;
- if(previous)portraitPointerEndedAt=performance.now();
- portraitFireBtn.classList.remove('pressed');
  if(previous&&release){try{if(portraitStage.hasPointerCapture(previous.id))portraitStage.releasePointerCapture(previous.id)}catch{}}
 }
 function beginPortraitGesture(e){
- const button=e.target.closest?.('button');
- // Keep pause, fullscreen and heal as normal touch buttons. The fire button
- // participates in the drag surface so a swipe starting there never fires.
- if(button&&button!==portraitFireBtn)return;
+ // Pause, fullscreen, heal and any other actual buttons remain independent.
+ if(e.target.closest?.('button'))return;
  e.stopPropagation();e.preventDefault();
  if(!portraitInputReady()||portraitGesture||e.isPrimary===false||e.button!==0)return;
- const fireTap=button===portraitFireBtn;
- portraitGesture={id:e.pointerId,fireTap,startX:e.clientX,startY:e.clientY,anchorX:e.clientX,dragged:false,cancelTap:false,
+ portraitGesture={id:e.pointerId,startX:e.clientX,startY:e.clientY,anchorX:e.clientX,dragged:false,cancelTap:false,
   step:Math.max(24,Math.min(34,(portraitStage.clientWidth||390)*.08))};
- if(fireTap)portraitFireBtn.classList.add('pressed');
  try{portraitStage.setPointerCapture(e.pointerId)}catch{}
 }
 function trackPortraitGesture(e){
@@ -468,7 +462,7 @@ function trackPortraitGesture(e){
  e.stopPropagation();e.preventDefault();
  if(!portraitInputReady()){resetPortraitGesture();return}
  const g=portraitGesture,totalX=e.clientX-g.startX,totalY=e.clientY-g.startY;
- if(Math.abs(totalX)>12||Math.abs(totalY)>12){g.cancelTap=true;portraitFireBtn.classList.remove('pressed')}
+ if(Math.abs(totalX)>12||Math.abs(totalY)>12)g.cancelTap=true;
  if(!g.dragged&&Math.abs(totalX)>=g.step&&Math.abs(totalX)>Math.abs(totalY)*1.12){g.dragged=true;g.cancelTap=true}
  if(!g.dragged)return;
  const dx=e.clientX-g.anchorX,steps=Math.floor(Math.abs(dx)/g.step);
@@ -480,16 +474,9 @@ function endPortraitGesture(e){
  if(!portraitGesture||portraitGesture.id!==e.pointerId)return;
  e.stopPropagation();e.preventDefault();trackPortraitGesture(e);
  const g=portraitGesture;if(!g)return;
- const fire=g.fireTap&&!g.cancelTap&&!g.dragged;
+ const fire=!g.cancelTap&&!g.dragged;
  resetPortraitGesture();if(fire&&portraitInputReady())attack()
 }
-portraitFireBtn.addEventListener('click',e=>{
- e.stopPropagation();
- // A real touch has already been handled by pointerup, so a synthesized
- // click cannot shoot again. Keep keyboard and assistive activation.
- if(e.detail!==0||e.pointerType||performance.now()-portraitPointerEndedAt<300)return;
- if(portraitInputReady())attack()
-});
 let pointerStart=null;portraitStage.style.touchAction='none';
 portraitStage.addEventListener('pointerdown',e=>{
  if(portraitTouchMode()){pointerStart=null;beginPortraitGesture(e);return}
