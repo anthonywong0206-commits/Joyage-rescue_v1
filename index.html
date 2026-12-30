@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#191313">
+<title>快樂拯救隊｜正能量出擊</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app" class="app">
+<section id="home" class="screen home">
+ <header class="topbar"><div class="mini-brand"><span class="heartmark">♥</span> 快樂拯救隊</div><div class="home-actions"><button class="outline fullscreen-btn" id="homeFullscreen" aria-label="切換全螢幕" title="切換全螢幕">⛶</button><button id="settingsBtn" class="outline">⚙ 管理員設定</button></div></header>
+ <div class="home-grid">
+  <div class="hero-poster">
+    <div class="sunburst"></div><div class="poster-content"><h1><span>快樂<span class="yellow">♥</span></span><br><em>拯救隊</em></h1><p class="poster-tag">跑出正能量・擊破精神健康迷思！</p></div>
+    <div class="poster-city"></div><img class="poster-hero" src="./assets/hero.png" alt="披上紅色披風、帶有黃色愛心徽章的快樂超人">
+    <div class="poster-label">正能量出擊</div>
+  </div>
+  <div class="home-panel">
+   <section><h2 class="slash"><span>選擇任務</span></h2><div id="themeList" class="theme-list"></div></section>
+   <section><h2 class="slash"><span>出擊難度</span></h2><div id="presetList" class="presets"></div><p id="difficultyNote" class="muted"></p></section>
+   <section class="brief"><h2>任務指引</h2><div class="guide"><b>01</b><span>跑酷：射擊錯誤迷思、保留正確觀念，均可獲得金幣。</span></div><div class="guide"><b>02</b><span>決戰：二選一，答啱攻擊 Boss；答錯受到反擊。</span></div><div class="guide"><b>03</b><span>收集的快樂能量可用於回血或強化必殺技。</span></div></section>
+   <button class="primary start" id="startBtn">開始任務 <span>➜</span></button><button class="text-button" id="helpBtn">操作方法</button>
+  </div>
+ </div>
+</section>
+<section id="run" class="screen game-screen run-fullscreen hidden" aria-label="跑酷拯救戰">
+ <div id="runStage" class="run-stage">
+  <div class="street-scene"></div>
+  <div class="city-parallax city-left"></div><div class="city-parallax city-right"></div>
+  <canvas id="speedCanvas" class="speed-canvas" aria-hidden="true"></canvas>
+  <div id="objects" class="objects"></div>
+  <div id="hero" class="hero"><div class="hero-shadow"></div><div class="magnet-aura" aria-hidden="true"></div><img id="heroSprite" src="./assets/heroa.webp" alt="快樂超人"></div>
+  <div id="laserLayer" class="laser-layer" aria-hidden="true"></div><div id="coinFlightLayer" class="coin-flight-layer" aria-hidden="true"></div><div id="impact" class="impact"></div>
+  <div class="run-hud">
+   <div class="hud-lives glass">
+    <span id="lives" aria-label="生命值"></span>
+    <small id="healthText">HP 100/100</small>
+    <div class="health-meter" aria-hidden="true"><div id="runHealthBar"></div></div>
+    <div class="scoreline">分數 <b id="runScore">0</b><span id="streak"></span></div>
+   </div>
+   <div class="hud-right">
+    <div class="pill glass"><img class="hud-coin" src="./assets/coinhud.webp" alt=""><span id="coinCount">0</span></div>
+    <div class="pill glass"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M12 2v3M18 6l2-2"/></svg><span id="timer">60</span><span class="timer-unit">秒</span></div>
+    <button class="hud-icon glass fullscreen-btn" id="runFullscreen" aria-label="切換全螢幕" title="切換全螢幕"><svg class="enter-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><svg class="exit-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/></svg></button>
+    <button class="hud-icon glass" id="pauseBtn" aria-label="暫停" title="暫停"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="6" height="18" rx="1.6"/><rect x="14" y="3" width="6" height="18" rx="1.6"/></svg></button>
+   </div>
+  </div>
+  <div id="lanePreview" class="lane-preview" aria-label="前方跑道預告"><div id="preview0" class="lane-preview-card"><b>左線</b><span>—</span></div><div id="preview1" class="lane-preview-card"><b>中線</b><span>—</span></div><div id="preview2" class="lane-preview-card"><b>右線</b><span>—</span></div></div>
+  <div class="run-progress" hidden><div id="runProgress"></div></div><span id="runTheme" hidden></span>
+  <div class="side-energy glass">
+   <div class="energy-label">正確習慣<br>能量 <span id="energyNum">0</span></div>
+   <div class="energy-bar"><div id="energyFill"></div></div>
+   <div class="energy-heart"><img src="./assets/coinhud.webp" alt=""></div>
+  </div>
+  <div id="magnetHud" class="magnet-hud glass" aria-label="磁力充能">
+   <div class="magnet-title"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M6 6v12a10 10 0 0 0 20 0V6"/><path d="M6 6v3m20-3v3" stroke="#fff7e9" stroke-width="6"/></svg><b>磁力</b></div>
+   <strong id="magnetStatus">0/5</strong><div class="magnet-meter" aria-hidden="true"><div id="magnetFill"></div></div><small id="magnetNext">擊破迷思充能</small>
+  </div>
+  <div id="runToast" class="run-toast glass" aria-live="polite"></div>
+  <div id="countdown" class="countdown hidden"></div>
+  <div class="controls">
+   <div class="left-controls">
+    <button class="game-button glass" id="leftBtn" aria-label="向左移動" title="向左移動（←）"><svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor"><path d="M8 32 34 10c3-2.5 6 .2 6 4v9h16c3 0 5 2 5 5v8c0 3-2 5-5 5H40v9c0 4-3 6-6 4L8 32Z"/></svg></button>
+    <button class="game-button glass" id="rightBtn" aria-label="向右移動" title="向右移動（→）"><svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor"><path d="M56 32 30 10c-3-2.5-6 .2-6 4v9H8c-3 0-5 2-5 5v8c0 3 2 5 5 5h16v9c0 4 3 6 6 4l26-22Z"/></svg></button>
+   </div>
+   <div class="right-controls">
+    <button class="game-button shield-button glass" id="healRunBtn" aria-label="使用能量回血" title="使用3能量回血"><svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor"><path d="M32 57C15 45 4 34 4 20 4 6 22 1 32 15 42 1 60 6 60 20c0 14-11 25-28 37Z"/><path d="M32 23v15m-7.5-7.5h15" fill="none" stroke="#261b18" stroke-width="6" stroke-linecap="round"/></svg></button>
+    <button class="attack-button glass" id="attackBtn" aria-label="發射雷射" title="發射雷射（Space）"><svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor"><path d="M7 43 39 11l9 9L16 52Z"/><path d="m37 7 5-5m9 5 9-4m-7 14 9 1M9 31l-6-6m21 29 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></button>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="boss" class="screen game-screen boss-fullscreen hidden" aria-label="Boss 戰">
+ <div class="boss-stage" id="bossStage">
+  <div class="boss-bg"></div><div class="boss-shade"></div>
+  <div class="boss-hud">
+   <div class="hpgroup"><span>快樂超人 <b id="bossPlayerHp">100/100</b></span><div class="hpbar hero-hp"><div id="bossPlayerBar"></div></div></div>
+   <div class="boss-title"><span>最終決戰</span><strong id="bossName">壓力魔王</strong></div>
+   <div class="hpgroup"><span>魔王 HP <b id="bossHp">500/500</b></span><div class="hpbar"><div id="bossHpBar"></div></div></div>
+   <div class="boss-top-actions"><button class="hud-icon glass fullscreen-btn" id="bossFullscreen" aria-label="切換全螢幕" title="切換全螢幕">⛶</button><button class="hud-icon glass" id="bossPause" aria-label="暫停" title="暫停">Ⅱ</button></div>
+  </div>
+  <img id="bossArt" class="boss-art" src="./assets/boss.png" alt="黑色尖角迷思魔王"><img class="boss-hero" id="bossHero" src="./assets/heroa.webp" alt="快樂超人">
+  <div id="bossLaserLayer" class="laser-layer" aria-hidden="true"></div><div id="bossImpact" class="boss-impact"></div>
+  <div class="boss-energy glass">⚡ <span id="bossEnergy">0</span></div>
+  <div class="boss-panel">
+   <div class="boss-question-card glass">
+    <div class="qmeta"><span id="qNumber">BOSS 題目</span><span id="qTimer"></span></div>
+    <h2 id="question" class="question"></h2>
+    <div id="bossFeedback" class="boss-feedback" aria-live="polite"></div>
+    <div class="boss-actions"><button id="boostBtn" class="outline">⚡ 強化（3）</button><button id="healBossBtn" class="outline">♥ 回血（3）</button><button id="nextBtn" class="primary hidden">下一題 ➜</button></div>
+   </div>
+   <div id="options" class="answers"></div>
+  </div>
+ </div>
+</section>
+<section id="result" class="screen result-screen hidden">
+ <div class="result-card"><div class="result-burst">★</div><span class="section-tag">任務結算</span><h1 id="resultTitle"></h1><p id="resultSubtitle"></p><div class="big-score"><small>總分</small><strong id="finalScore">0</strong></div><div id="resultStats" class="stats"></div><h2 class="slash"><span>今日快樂秘訣</span></h2><div id="learningList" class="learning"></div><div class="result-buttons"><button class="outline" id="backHome">返回首頁</button><button class="primary" id="retryBtn">再次出擊 ➜</button></div></div>
+</section>
+<section id="admin" class="screen admin-screen hidden">
+ <header class="topbar"><div class="mini-brand"><span class="heartmark">♥</span> 管理員設定</div><button class="outline" id="adminBack">返回首頁</button></header>
+ <div class="admin-wrap"><p class="muted">設定自動儲存在此裝置；可匯出題庫，在其他電腦或手機匯入。所有資料只存於瀏覽器。</p>
+  <nav id="adminTabs" class="admin-tabs"><button data-tab="general" class="active">遊戲難度</button><button data-tab="myths">迷思怪獸</button><button data-tab="habits">習慣金幣</button><button data-tab="questions">Boss 題庫</button></nav>
+  <div id="adminBody"></div>
+  <footer class="admin-actions"><button id="importBtn" class="outline">匯入設定</button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="exportBtn" class="outline">匯出設定</button><button id="resetBtn" class="text-button danger">回復預設</button><button id="saveBtn" class="primary">儲存設定</button></footer><div id="adminMessage" role="status"></div>
+ </div>
+</section>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><h2 id="modalTitle"></h2><div id="modalBody"></div><div id="modalActions" class="modal-actions"></div></div></div>
+</main>
+<script src="./game.js"></script>
+</body></html>
