@@ -233,8 +233,8 @@ function dialog(title,body,actions){
  $('modalActions').replaceChildren();for(const [label,cls,handler] of actions){const b=el('button',cls,label);b.onclick=()=>{closeDialog();handler?.()};$('modalActions').append(b)}$('modal').classList.remove('hidden');$('modalActions').querySelector('button')?.focus()
 }
 function closeDialog(){$('modal').classList.add('hidden')}
-function instructions(){const d=el('div');for(const t of ['電腦：← → 或 A / D 換線；Space 發射雷射。','手機：左右掃動遊戲畫面，或使用左下角方向鍵；按右下角雷射鍵發射。建議橫向遊玩，按右上角全螢幕圖示切換。','看清遠方三條跑道的文字：只射擊錯誤迷思，擊中即變成金幣；射中正確觀念會扣血。正確觀念怪獸不可射擊；保持同一跑道安全通過，即可獲得 1 枚金幣。','怪獸及其轉換金幣的跑道會保留安全空間，不會有路障或另一隻怪獸阻擋。','同線金幣到達前方兩格時，超人會伸手自動收取。毋須等到碰撞，可立即換線。','每擊破指定數量的迷思怪獸，磁力自動啟動並吸收三條跑道上的金幣。','每 3 枚金幣可回復 25 HP，Boss 戰亦可用來強化一次答對後的攻擊。','Boss 每題二選一：←／A 選左方 A，→／B 選右方 B，亦可直接點擊選項。答對攻擊魔王，答錯魔王反擊。','怪獸、習慣金幣及 Boss 題目各自洗牌；同類題目抽完才重新抽取，減少重複。'])d.append(el('p','',t));dialog('操作方法',d,[['明白','primary',null]])}
-function stopRun(){cancelAnimationFrame(raf);raf=0;clearTimeout(toastTimer);clearTimeout(impactTimer);$('coinFlightLayer').replaceChildren();if(game)game.flights=[]}
+function instructions(){const d=el('div');for(const t of ['電腦：← → 或 A / D 換線；Space 發射雷射。','手機橫向：與原版本相同，左下角方向鍵換線、右下角雷射鍵射擊，也可左右掃動畫面。手機直向：在全畫面任何非功能按鈕區域左右拖曳，即時控制換線；輕點底部中央閃電鍵射擊，右側愛心回血。即使從閃電鍵開始拖曳，也只會移動、不會觸發手動射擊。右上角可切換全螢幕。','看清遠方三條跑道的文字：只射擊錯誤迷思，擊中即變成金幣；射中正確觀念會扣血。正確觀念怪獸不可射擊；保持同一跑道安全通過，即可獲得 1 枚金幣。','怪獸及其轉換金幣的跑道會保留安全空間，不會有路障或另一隻怪獸阻擋。','同線金幣到達前方兩格時，超人會伸手自動收取。毋須等到碰撞，可立即換線。','每擊破指定數量的迷思怪獸，磁力自動啟動並吸收三條跑道上的金幣。','每 3 枚金幣可回復 25 HP，Boss 戰亦可用來強化一次答對後的攻擊。','Boss 每題二選一：←／A 選左方 A，→／B 選右方 B，亦可直接點擊選項。答對攻擊魔王，答錯魔王反擊。','怪獸、習慣金幣及 Boss 題目各自洗牌；同類題目抽完才重新抽取，減少重複。'])d.append(el('p','',t));dialog('操作方法',d,[['明白','primary',null]])}
+function stopRun(){resetPortraitGesture();cancelAnimationFrame(raf);raf=0;clearTimeout(toastTimer);clearTimeout(impactTimer);$('coinFlightLayer').replaceChildren();if(game)game.flights=[]}
 function stopQuestion(){clearInterval(qInterval);qInterval=0}
 function start(){
  if(!pool(config.myths).some(m=>m.target!==false)||!pool(config.habits).length||!pool(config.questions).length){dialog('題庫未完成','請先在管理員設定為所選主題加入至少一隻迷思怪獸、一種習慣金幣及一條 Boss 題目，或將題目設定為所有任務。',[['管理員設定','primary',openAdmin]]);return}
@@ -242,7 +242,7 @@ function start(){
  $('objects').replaceChildren();$('laserLayer').replaceChildren();$('runToast').classList.remove('show');$('hero').classList.remove('strike','hurt','magnet-active');$('coinFlightLayer').replaceChildren();$('runTheme').textContent=game.theme.name;show('run');updateHero();updateHUD();spawnOpeningWave();updatePreview();animateRunner(0);drawMotion(0);countdownEnd=performance.now()+2600;$('countdown').classList.remove('hidden');$('countdown').textContent='3';raf=requestAnimationFrame(loop)
 }
 function updateHUD(){const h=game.hp/game.maxHp, hearts=Math.ceil(h*3);if(game.hudHearts!==hearts){$('lives').innerHTML=Array.from({length:3},(_,i)=>HEART_PATH.replace('<svg ',i>=hearts?'<svg class="empty" ':'<svg ')).join('');game.hudHearts=hearts}
- $('healthText').textContent='HP '+Math.ceil(game.hp)+'/'+game.maxHp;$('runHealthBar').style.width=Math.max(0,h*100)+'%';$('coinCount').textContent=game.coins;$('timer').textContent=Math.max(0,Math.ceil(game.p.duration-game.elapsed));$('energyNum').textContent=game.energy;$('energyFill').style.height=Math.min(100,game.energy/9*100)+'%';$('runScore').textContent=game.score;$('runProgress').style.width=Math.min(100,game.elapsed/game.p.duration*100)+'%';$('streak').textContent=game.streak>1?'連擊 ×'+game.streak:'';$('healRunBtn').disabled=game.energy<3||game.hp>=game.maxHp;updateMagnetHUD()}
+ $('healthText').textContent='HP '+Math.ceil(game.hp)+'/'+game.maxHp;$('runHealthBar').style.width=Math.max(0,h*100)+'%';$('coinCount').textContent=game.coins;$('timer').textContent=Math.max(0,Math.ceil(game.p.duration-game.elapsed));$('energyNum').textContent=game.energy;$('energyFill').style.height=Math.min(100,game.energy/9*100)+'%';$('runScore').textContent=game.score;$('runProgress').style.width=Math.min(100,game.elapsed/game.p.duration*100)+'%';$('streak').textContent=game.streak>1?'連擊 ×'+game.streak:'';$('healRunBtn').disabled=game.energy<3||game.hp>=game.maxHp;$('portraitHealBtn').disabled=$('healRunBtn').disabled;updateMagnetHUD()}
 function updateHero(){const g=geometry();$('hero').style.left=(50+(game.lane-1)*g.spread*100)+'%'}
 function animateRunner(t){if(!game)return;const frame=t<game.reachUntil?ASSETS.reach:ASSETS.run[Math.floor(t*11*game.p.speed)%ASSETS.run.length];if(game.frame!==frame){$('heroSprite').src=frame;game.frame=frame}const bob=Math.sin(t*Math.PI*11*game.p.speed)*Math.min(5,window.innerHeight*.006||3);$('hero').style.setProperty('--stride-bob',bob.toFixed(2)+'px')}
 const raySpecs=Array.from({length:36},(_,i)=>{const side=i%2?1:-1;const a=(i*.61803398875)%1;const b=(i*.41421356237)%1;return{side,offset:(i*.2718281828)%1,ex:side<0?-.16+a*.37:1.16-a*.37,ey:.65+b*.63,life:.12+b*.15,width:.0015+a*.0035,opacity:.35+b*.45}});
@@ -433,11 +433,77 @@ function saveConfig(){const r=validateDraft();if(r.error){$('adminMessage').text
 function exportConfig(){const r=validateDraft();if(r.error){$('adminMessage').textContent=r.error;return}const blob=new Blob([JSON.stringify(r.c,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=el('a');a.href=url;a.download='JoyRescue_Settings.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function importConfig(file){try{const parsed=JSON.parse(await file.text());if(!parsed.presets||!Array.isArray(parsed.myths)||!Array.isArray(parsed.habits)||!Array.isArray(parsed.questions))throw Error('invalid');const c=normalize(parsed);if(!c.myths.length||!c.habits.length||!c.questions.length||c.myths.length!==parsed.myths.length||c.habits.length!==parsed.habits.length||c.questions.length!==parsed.questions.length)throw Error('invalid');draft=migrateBank(c);dirty();renderAdmin();$('adminMessage').textContent='已匯入設定預覽，按「儲存設定」才會正式套用。'}catch{$('adminMessage').textContent='匯入失敗：請選擇本遊戲匯出的有效 JSON 設定檔。'}}
 for(const id of ['homeFullscreen','missionFullscreen','runFullscreen','bossFullscreen'])$(id).onclick=toggleFullscreen;document.addEventListener('fullscreenchange',syncFullscreen);document.addEventListener('webkitfullscreenchange',syncFullscreen);$('homeStartBtn').onclick=showMission;$('missionBack').onclick=showHome;$('startBtn').onclick=start;$('helpBtn').onclick=instructions;$('settingsBtn').onclick=openAdmin;
-$('leftBtn').onclick=()=>move(-1);$('rightBtn').onclick=()=>move(1);$('attackBtn').onclick=attack;$('healRunBtn').onclick=heal;$('pauseBtn').onclick=pauseGame;$('bossPause').onclick=pauseGame;$('healBossBtn').onclick=heal;$('boostBtn').onclick=boost;$('nextBtn').onclick=nextQuestion;
+$('leftBtn').onclick=()=>move(-1);$('rightBtn').onclick=()=>move(1);$('attackBtn').onclick=attack;$('healRunBtn').onclick=heal;$('portraitHealBtn').onclick=heal;$('pauseBtn').onclick=pauseGame;$('bossPause').onclick=pauseGame;$('healBossBtn').onclick=heal;$('boostBtn').onclick=boost;$('nextBtn').onclick=nextQuestion;
 $('backHome').onclick=showHome;$('retryBtn').onclick=start;
 $('adminBack').onclick=()=>{if(settingsDirty)dialog('尚未儲存','返回首頁會捨棄未儲存的變更。',[['繼續編輯','outline',null],['捨棄變更','primary',showHome]]);else showHome()};
 $('adminTabs').onclick=e=>{const b=e.target.closest('button');if(b){adminTab=b.dataset.tab;renderAdmin()}};$('saveBtn').onclick=saveConfig;$('exportBtn').onclick=exportConfig;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=e=>{const file=e.target.files[0];if(file)importConfig(file);e.target.value=''};$('resetBtn').onclick=()=>dialog('回復預設？','修改中的題庫及設定將被預設內容取代，儲存後正式套用。',[['取消','outline',null],['回復預設','primary',()=>{draft=clone(DEFAULT);dirty();renderAdmin()}]]);
 document.addEventListener('keydown',e=>{if(!$('modal').classList.contains('hidden'))return;if(['home','mission'].includes(screen)&&e.key==='F1'){e.preventDefault();instructions();return}if(screen==='mission'&&e.key==='Escape'){e.preventDefault();showHome();return}if(screen==='run'){if(['ArrowLeft','ArrowRight','a','d','A','D',' ','Escape'].includes(e.key))e.preventDefault();if(e.repeat&&e.key!==' ')return;if(['ArrowLeft','a','A'].includes(e.key))move(-1);if(['ArrowRight','d','D'].includes(e.key))move(1);if(e.key===' ')attack();if(e.key==='Escape')pauseGame()}else if(screen==='boss'){if(e.altKey||e.ctrlKey||e.metaKey)return;const key=e.key.toLowerCase();if(['arrowleft','arrowright','a','b','1','2','escape'].includes(key))e.preventDefault();if(e.repeat)return;if(['arrowleft','a','1'].includes(key))answer(0);else if(['arrowright','b','2'].includes(key))answer(1);else if(key==='escape')pauseGame()}});
-let pointerStart=null;$('runStage').style.touchAction='none';$('runStage').addEventListener('pointerdown',e=>{if(e.target.closest?.('button'))return;pointerStart={x:e.clientX,y:e.clientY,id:e.pointerId};try{$('runStage').setPointerCapture(e.pointerId)}catch{}});$('runStage').addEventListener('pointerup',e=>{if(!pointerStart||pointerStart.id!==e.pointerId)return;const dx=e.clientX-pointerStart.x,dy=e.clientY-pointerStart.y;pointerStart=null;if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(Math.abs(dx)<15&&Math.abs(dy)<15)attack()});$('runStage').addEventListener('pointercancel',()=>pointerStart=null);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&['run','boss'].includes(screen))pauseGame()});window.addEventListener('resize',()=>{if(screen==='run'&&game){updateHero();game.objects.forEach(place);drawMotion(game.elapsed)}});
+// Portrait touch only: the whole running stage is a horizontal drag surface.
+// Tapping the centered lightning button is the only portrait manual-fire gesture.
+function portraitTouchMode(){return !!window.matchMedia?.('(orientation: portrait) and (any-pointer: coarse)')?.matches}
+let portraitGesture=null,portraitPointerEndedAt=-Infinity;
+const portraitStage=$('runStage'),portraitFireBtn=$('portraitFireBtn');
+function portraitInputReady(){return portraitTouchMode()&&screen==='run'&&!!game&&!paused&&game.hp>0&&performance.now()>=countdownEnd}
+function resetPortraitGesture(release=true){
+ const previous=portraitGesture;portraitGesture=null;
+ if(previous)portraitPointerEndedAt=performance.now();
+ portraitFireBtn.classList.remove('pressed');
+ if(previous&&release){try{if(portraitStage.hasPointerCapture(previous.id))portraitStage.releasePointerCapture(previous.id)}catch{}}
+}
+function beginPortraitGesture(e){
+ const button=e.target.closest?.('button');
+ // Keep pause, fullscreen and heal as normal touch buttons. The fire button
+ // participates in the drag surface so a swipe starting there never fires.
+ if(button&&button!==portraitFireBtn)return;
+ e.stopPropagation();e.preventDefault();
+ if(!portraitInputReady()||portraitGesture||e.isPrimary===false||e.button!==0)return;
+ const fireTap=button===portraitFireBtn;
+ portraitGesture={id:e.pointerId,fireTap,startX:e.clientX,startY:e.clientY,anchorX:e.clientX,dragged:false,cancelTap:false,
+  step:Math.max(24,Math.min(34,(portraitStage.clientWidth||390)*.08))};
+ if(fireTap)portraitFireBtn.classList.add('pressed');
+ try{portraitStage.setPointerCapture(e.pointerId)}catch{}
+}
+function trackPortraitGesture(e){
+ if(!portraitGesture||portraitGesture.id!==e.pointerId)return;
+ e.stopPropagation();e.preventDefault();
+ if(!portraitInputReady()){resetPortraitGesture();return}
+ const g=portraitGesture,totalX=e.clientX-g.startX,totalY=e.clientY-g.startY;
+ if(Math.abs(totalX)>12||Math.abs(totalY)>12){g.cancelTap=true;portraitFireBtn.classList.remove('pressed')}
+ if(!g.dragged&&Math.abs(totalX)>=g.step&&Math.abs(totalX)>Math.abs(totalY)*1.12){g.dragged=true;g.cancelTap=true}
+ if(!g.dragged)return;
+ const dx=e.clientX-g.anchorX,steps=Math.floor(Math.abs(dx)/g.step);
+ if(steps<1)return;
+ const dir=Math.sign(dx);g.anchorX+=dir*steps*g.step;
+ for(let n=0;n<Math.min(steps,2);n++)move(dir)
+}
+function endPortraitGesture(e){
+ if(!portraitGesture||portraitGesture.id!==e.pointerId)return;
+ e.stopPropagation();e.preventDefault();trackPortraitGesture(e);
+ const g=portraitGesture;if(!g)return;
+ const fire=g.fireTap&&!g.cancelTap&&!g.dragged;
+ resetPortraitGesture();if(fire&&portraitInputReady())attack()
+}
+portraitFireBtn.addEventListener('click',e=>{
+ e.stopPropagation();
+ // A real touch has already been handled by pointerup, so a synthesized
+ // click cannot shoot again. Keep keyboard and assistive activation.
+ if(e.detail!==0||e.pointerType||performance.now()-portraitPointerEndedAt<300)return;
+ if(portraitInputReady())attack()
+});
+let pointerStart=null;portraitStage.style.touchAction='none';
+portraitStage.addEventListener('pointerdown',e=>{
+ if(portraitTouchMode()){pointerStart=null;beginPortraitGesture(e);return}
+ if(e.target.closest?.('button'))return;
+ pointerStart={x:e.clientX,y:e.clientY,id:e.pointerId};try{portraitStage.setPointerCapture(e.pointerId)}catch{}
+});
+portraitStage.addEventListener('pointermove',e=>{if(portraitGesture)trackPortraitGesture(e)});
+portraitStage.addEventListener('pointerup',e=>{
+ if(portraitGesture){endPortraitGesture(e);return}
+ if(portraitTouchMode()||!pointerStart||pointerStart.id!==e.pointerId)return;
+ const dx=e.clientX-pointerStart.x,dy=e.clientY-pointerStart.y;pointerStart=null;
+ if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(Math.abs(dx)<15&&Math.abs(dy)<15)attack()
+});
+portraitStage.addEventListener('pointercancel',e=>{if(portraitGesture?.id===e.pointerId)resetPortraitGesture(false);pointerStart=null});
+portraitStage.addEventListener('lostpointercapture',e=>{if(portraitGesture?.id===e.pointerId)resetPortraitGesture(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&['run','boss'].includes(screen))pauseGame()});window.addEventListener('resize',()=>{if(!portraitTouchMode())resetPortraitGesture();if(screen==='run'&&game){updateHero();game.objects.forEach(place);drawMotion(game.elapsed)}});
 showHome();
